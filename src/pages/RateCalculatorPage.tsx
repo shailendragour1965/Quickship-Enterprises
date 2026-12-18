@@ -422,7 +422,7 @@ export function RateCalculatorPage({
                   <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
                   <span>
                     Selected <strong>{bookedCourier}</strong> for {pickupPin} →{' '}
-                    {deliveryPin} ({paymentMode}). Continue in your Merchant Workspace or request a quote.
+                    {deliveryPin} ({paymentMode}). Continue in the Admin Dashboard or request a quote.
                   </span>
                 </div>
                 <button
@@ -430,7 +430,7 @@ export function RateCalculatorPage({
                   onClick={() => onNavigate('/dashboard')}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>Open Merchant Workspace</span>
+                  <span>Open Admin Dashboard</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>

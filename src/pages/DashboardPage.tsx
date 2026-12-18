@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowUpDown,
   BarChart3,
   Bell,
@@ -22,15 +21,11 @@ import {
   Search,
   Settings,
   Trash2,
-  Upload,
-  User,
   Users,
-  Wallet,
   X,
 } from 'lucide-react';
 import {
   ADMIN_DATA,
-  MERCHANT_DATA,
   PageRoute,
   PARTNER_COURIERS,
   SAMPLE_SHIPMENTS,
@@ -41,6 +36,7 @@ import { QuickShipLogo } from '../components/BrandMark';
 
 interface DashboardPageProps {
   onNavigate: (route: PageRoute) => void;
+  onLogout: () => void;
   pendingBooking?: {
     courier: string;
     rate: number;
@@ -54,7 +50,6 @@ interface DashboardPageProps {
   onClearPendingBooking?: () => void;
 }
 
-type WorkspaceMode = 'merchant' | 'admin';
 type StatusTab = 'All' | 'Picked Up' | 'In Transit' | 'Delivered' | 'NDR Raised';
 
 interface OperationalOrder extends ShipmentRecord {
@@ -63,17 +58,6 @@ interface OperationalOrder extends ShipmentRecord {
   timeLabel: string;
   channel: string;
 }
-
-const MERCHANT_NAV = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'shipments', label: 'Forward Orders', icon: Package },
-  { id: 'ndr-alerts', label: 'NDR & Exceptions', icon: AlertTriangle },
-  { id: 'invoices', label: 'Finances & Invoices', icon: FileText },
-  { id: 'wallet', label: 'Wallet', icon: Wallet },
-  { id: 'bulk-upload', label: 'Bulk Upload', icon: Upload },
-  { id: 'profile', label: 'Profile', icon: User },
-  { id: 'support', label: 'Support', icon: HelpCircle },
-];
 
 const ADMIN_NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -90,17 +74,17 @@ const INITIAL_ORDERS: OperationalOrder[] = SAMPLE_SHIPMENTS.map((item, idx) => (
   merchantName:
     ADMIN_DATA.merchantsList[idx % ADMIN_DATA.merchantsList.length]?.name ||
     'QuickShip Merchant',
-  pickupAddress: 'Indore Lig Sector-B · 452001',
+  pickupAddress: 'Indore Lig Sector-B Â· 452001',
   timeLabel: item.steps[0]?.time || item.date,
   channel: 'QuickShip Connect',
 }));
 
 export function DashboardPage({
   onNavigate,
+  onLogout,
   pendingBooking,
   onClearPendingBooking,
 }: DashboardPageProps) {
-  const [workspace, setWorkspace] = useState<WorkspaceMode>('merchant');
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(true);
 
@@ -135,16 +119,7 @@ export function DashboardPage({
     pendingBooking?.paymentMode || 'Prepaid'
   );
   const [newWeight, setNewWeight] = useState(pendingBooking?.weight || '1.0 kg');
-  const [walletBalance, setWalletBalance] = useState(12500);
-  const [rechargeDone, setRechargeDone] = useState(false);
-
-  const navItems = workspace === 'merchant' ? MERCHANT_NAV : ADMIN_NAV;
-
-  const handleWorkspaceSwitch = (mode: WorkspaceMode) => {
-    setWorkspace(mode);
-    setActiveTab('dashboard');
-    setStatusNotice('');
-  };
+  const navItems = ADMIN_NAV;
 
   const statusCounts = useMemo(() => {
     const counts: Record<StatusTab, number> = {
@@ -220,8 +195,8 @@ export function DashboardPage({
 
   const volumePoints = useMemo(() => {
     return volumeRange === '3m'
-      ? MERCHANT_DATA.volumeSeries.slice(-3)
-      : MERCHANT_DATA.volumeSeries;
+      ? ADMIN_DATA.monthlyBars.slice(-3)
+      : ADMIN_DATA.monthlyBars;
   }, [volumeRange]);
 
   const adminBars = useMemo(() => {
@@ -310,7 +285,7 @@ export function DashboardPage({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `quickship-${workspace}-orders.csv`;
+    link.download = 'quickship-admin-orders.csv';
     link.click();
     URL.revokeObjectURL(url);
     setStatusNotice(`Exported ${filteredOrders.length} rows to CSV.`);
@@ -327,10 +302,10 @@ export function DashboardPage({
       status: 'Picked Up',
       date: 'Today',
       weight: newWeight,
-      amount: '₹1,150',
+      amount: 'â‚¹1,150',
       payment: newPayment,
-      merchantName: workspace === 'admin' ? 'ABC Logistics' : 'QuickShip Merchant',
-      pickupAddress: 'Indore Lig Sector-B · 452001',
+      merchantName: 'ABC Logistics',
+      pickupAddress: 'Indore Lig Sector-B Â· 452001',
       timeLabel: 'Just now',
       channel: 'QuickShip Connect',
       steps: [
@@ -363,9 +338,7 @@ export function DashboardPage({
             {title}
           </h2>
           <p className="text-xs text-slate-500">
-            {workspace === 'merchant'
-              ? 'Merchant order fulfillment queue, live tracking statuses & COD breakdown'
-              : 'Platform-wide merchant shipments, courier allocation & exception monitoring'}
+            Platform-wide shipments, courier allocation & exception monitoring
           </p>
         </div>
 
@@ -621,7 +594,7 @@ export function DashboardPage({
               <th className="py-3 px-4 whitespace-nowrap">Order Amount</th>
               <th className="py-3 px-4 whitespace-nowrap">Pay Mode</th>
               <th className="py-3 px-4 whitespace-nowrap">
-                {workspace === 'admin' ? 'Merchant / Dest' : 'Destination'}
+                Merchant / Destination
               </th>
               <th className="py-3 px-4 whitespace-nowrap">Pickup Address</th>
               <th className="py-3 px-4 whitespace-nowrap">Weight</th>
@@ -653,7 +626,7 @@ export function DashboardPage({
                     {order.id}
                   </button>
                   <div className="text-[11px] font-mono text-slate-500 tabular-nums mt-0.5">
-                    {order.date} · {order.timeLabel}
+                    {order.date} Â· {order.timeLabel}
                   </div>
                 </td>
                 <td className="py-3.5 px-4 whitespace-nowrap">
@@ -665,7 +638,7 @@ export function DashboardPage({
                 <td className="py-3.5 px-4 whitespace-nowrap font-mono tabular-nums">
                   <div className="font-bold text-[#1E0B3B]">{order.amount}</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
-                    COD : {order.payment === 'COD' ? order.amount : '₹0'}
+                    COD : {order.payment === 'COD' ? order.amount : 'â‚¹0'}
                   </div>
                 </td>
                 <td className="py-3.5 px-4 whitespace-nowrap">
@@ -684,7 +657,7 @@ export function DashboardPage({
                     {order.destination}
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
-                    {workspace === 'admin' ? order.merchantName : order.origin}
+                    {order.merchantName}
                   </div>
                 </td>
                 <td className="py-3.5 px-4 whitespace-nowrap text-xs text-slate-600">
@@ -757,39 +730,13 @@ export function DashboardPage({
               <QuickShipLogo dark compact />
             </div>
 
-            {/* Workspace Switcher: Merchant vs Admin */}
-            <div className="rounded-xl bg-white/10 p-1 grid grid-cols-2 gap-1">
-              <button
-                type="button"
-                onClick={() => handleWorkspaceSwitch('merchant')}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  workspace === 'merchant'
-                    ? 'bg-violet-600 text-white shadow-sm'
-                    : 'text-violet-200 hover:text-white'
-                }`}
-              >
-                Merchant
-              </button>
-              <button
-                type="button"
-                onClick={() => handleWorkspaceSwitch('admin')}
-                className={`rounded-lg py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  workspace === 'admin'
-                    ? 'bg-violet-600 text-white shadow-sm'
-                    : 'text-violet-200 hover:text-white'
-                }`}
-              >
-                Admin
-              </button>
-            </div>
-
             <div className="space-y-2">
               <div className="px-3 text-[11px] font-bold tracking-wider text-violet-300/70">
                 MAIN
               </div>
               <nav
                 className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1"
-                aria-label="Workspace Navigation"
+                aria-label="Admin Dashboard Navigation"
               >
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -821,7 +768,7 @@ export function DashboardPage({
             </div>
           </div>
 
-          <div className="pt-6 mt-6 border-t border-white/10">
+          <div className="pt-6 mt-6 border-t border-white/10 space-y-1">
             <button
               type="button"
               onClick={() => onNavigate('/')}
@@ -829,6 +776,14 @@ export function DashboardPage({
             >
               <LogOut className="h-4 w-4 shrink-0" />
               <span>Back to Website</span>
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-violet-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              <span>Log Out</span>
             </button>
           </div>
         </aside>
@@ -849,10 +804,10 @@ export function DashboardPage({
             </button>
             <div>
               <span className="text-[11px] font-semibold text-violet-700 block">
-                {workspace === 'merchant' ? 'Merchant Workspace' : 'Admin Workspace'}
+                Admin Workspace
               </span>
               <h1 className="font-display text-lg sm:text-xl font-extrabold text-[#1E0B3B] leading-tight">
-                {workspace === 'merchant' ? 'Merchant Dashboard' : 'Admin Dashboard'}
+                Admin Dashboard
               </h1>
             </div>
           </div>
@@ -860,24 +815,13 @@ export function DashboardPage({
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
               type="button"
-              onClick={() => setActiveTab(workspace === 'merchant' ? 'wallet' : 'analytics')}
+              onClick={() => setActiveTab('analytics')}
               className="text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#1E0B3B] cursor-pointer whitespace-nowrap"
             >
-              {workspace === 'merchant' ? (
-                <>
-                  Wallet Balance :{' '}
-                  <span className="font-mono font-bold text-emerald-600 tabular-nums">
-                    ₹{walletBalance.toLocaleString('en-IN')}
-                  </span>
-                </>
-              ) : (
-                <>
-                  Platform Revenue :{' '}
-                  <span className="font-mono font-bold text-violet-700 tabular-nums">
-                    {ADMIN_DATA.kpis[2].value}
-                  </span>
-                </>
-              )}
+              Platform Revenue :{' '}
+              <span className="font-mono font-bold text-violet-700 tabular-nums">
+                {ADMIN_DATA.kpis[2].value}
+              </span>
             </button>
 
             <div className="relative hidden sm:block">
@@ -894,235 +838,26 @@ export function DashboardPage({
 
             <button
               type="button"
-              onClick={() =>
-                setActiveTab(workspace === 'merchant' ? 'ndr-alerts' : 'support')
-              }
+              onClick={() => setActiveTab('support')}
               aria-label="View alerts"
               className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-violet-200 bg-white text-violet-800 hover:bg-violet-50 transition-colors cursor-pointer"
             >
               <Bell className="h-4 w-4" />
               <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums">
-                {workspace === 'merchant' ? '5' : '45'}
+                45
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                handleWorkspaceSwitch(workspace === 'merchant' ? 'admin' : 'merchant')
-              }
-              title="Switch workspace"
-              className="flex items-center gap-2 rounded-lg border border-violet-200 bg-[#F7F4FF] px-3 py-1.5 hover:bg-violet-100/70 transition-colors cursor-pointer"
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-violet-700 text-[11px] font-bold text-white">
-                {workspace === 'merchant' ? 'M' : 'A'}
-              </span>
-              <span className="text-xs font-semibold text-[#1E0B3B]">
-                {workspace === 'merchant' ? 'Merchant' : 'Admin'}
-              </span>
-            </button>
+
           </div>
         </header>
 
         {/* Main Workspace Viewport */}
         <div className="p-5 sm:p-6 space-y-6">
-          {/* MERCHANT DASHBOARD (All data represented in Table Form) */}
-          {workspace === 'merchant' && activeTab === 'dashboard' && (
-            <div className="space-y-6">
-              {renderOperationalTableSection('All Forward Orders')}
-
-              {/* Merchant KPI & COD Remittance Table */}
-              <div className="rounded-2xl border border-violet-200/80 bg-white overflow-hidden">
-                <div className="px-6 py-4 border-b border-violet-100 flex items-center justify-between">
-                  <h2 className="font-display text-base font-bold text-[#1E0B3B]">
-                    Merchant Account &amp; COD Remittance Summary
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('invoices')}
-                    className="text-xs font-semibold text-violet-700 hover:underline cursor-pointer"
-                  >
-                    View Invoices
-                  </button>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-sm">
-                    <thead>
-                      <tr className="bg-[#F7F4FF] border-b border-violet-100 text-xs font-bold text-[#1E0B3B]">
-                        <th className="py-3 px-5">Metric</th>
-                        <th className="py-3 px-5">Current Value</th>
-                        <th className="py-3 px-5">Trend / Settlement Note</th>
-                        <th className="py-3 px-5 text-right">Quick Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-violet-100">
-                      {MERCHANT_DATA.kpis.map((kpi, idx) => (
-                        <tr key={kpi.label} className="hover:bg-violet-50/40">
-                          <td className="py-3.5 px-5 font-semibold text-[#1E0B3B]">
-                            {kpi.label}
-                          </td>
-                          <td className="py-3.5 px-5 font-mono font-bold text-[#1E0B3B] tabular-nums">
-                            {idx === 2
-                              ? `₹${walletBalance.toLocaleString('en-IN')}`
-                              : idx === 0
-                              ? (1250 + (orders.length - SAMPLE_SHIPMENTS.length)).toLocaleString('en-IN')
-                              : kpi.value}
-                          </td>
-                          <td
-                            className={`py-3.5 px-5 text-xs font-semibold tabular-nums ${
-                              kpi.positive ? 'text-emerald-700' : 'text-amber-700'
-                            }`}
-                          >
-                            {kpi.trend}
-                          </td>
-                          <td className="py-3.5 px-5 text-right">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (idx === 0) setActiveTab('shipments');
-                                else if (idx === 1) setActiveTab('invoices');
-                                else if (idx === 2) setActiveTab('wallet');
-                                else setActiveTab('ndr-alerts');
-                              }}
-                              className="rounded-lg border border-violet-200 px-3 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-50 cursor-pointer"
-                            >
-                              Open
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                      <tr className="hover:bg-violet-50/40 bg-amber-50/25">
-                        <td className="py-3.5 px-5 font-semibold text-[#1E0B3B]">
-                          COD Remittance ({MERCHANT_DATA.codRemittance.status})
-                        </td>
-                        <td className="py-3.5 px-5 font-mono font-bold text-[#1E0B3B] tabular-nums">
-                          {MERCHANT_DATA.codRemittance.pendingAmount}
-                        </td>
-                        <td className="py-3.5 px-5 text-xs text-slate-600">
-                          {MERCHANT_DATA.codRemittance.cycle} · {MERCHANT_DATA.codRemittance.lastSettled}
-                        </td>
-                        <td className="py-3.5 px-5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('invoices')}
-                            className="rounded-lg border border-violet-200 px-3 py-1 text-xs font-semibold text-violet-700 hover:bg-violet-50 cursor-pointer"
-                          >
-                            View Details
-                          </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* Monthly Shipment Volume Table + Invoices Table */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-6 rounded-2xl border border-violet-200/80 bg-white overflow-hidden">
-                  <div className="px-6 py-4 border-b border-violet-100 flex items-center justify-between">
-                    <h2 className="font-display text-base font-bold text-[#1E0B3B]">
-                      Shipment Volume Breakdown
-                    </h2>
-                    <select
-                      aria-label="Shipment volume range"
-                      value={volumeRange}
-                      onChange={(e) =>
-                        setVolumeRange(e.target.value as '6m' | '3m')
-                      }
-                      className="rounded-lg border border-violet-200 bg-violet-50/40 px-3 py-1 text-xs font-semibold text-[#1E0B3B] focus:outline-none"
-                    >
-                      <option value="6m">Last 6 Months</option>
-                      <option value="3m">Last 3 Months</option>
-                    </select>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-sm">
-                      <thead>
-                        <tr className="bg-[#F7F4FF] border-b border-violet-100 text-xs font-bold text-[#1E0B3B]">
-                          <th className="py-3 px-5">Month</th>
-                          <th className="py-3 px-5">Shipments</th>
-                          <th className="py-3 px-5 text-right">Share of Period</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-violet-100">
-                        {volumePoints.map((pt) => {
-                          const total = volumePoints.reduce((s, p) => s + p.value, 0);
-                          const share = Math.round((pt.value / total) * 100);
-                          return (
-                            <tr key={pt.month} className="hover:bg-violet-50/40">
-                              <td className="py-3 px-5 font-semibold text-[#1E0B3B]">
-                                {pt.month}
-                              </td>
-                              <td className="py-3 px-5 font-mono font-bold text-violet-700 tabular-nums">
-                                {pt.value}
-                              </td>
-                              <td className="py-3 px-5 text-right font-mono text-xs text-slate-600 tabular-nums">
-                                {share}%
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-6 rounded-2xl border border-violet-200/80 bg-white overflow-hidden">
-                  <div className="px-6 py-4 border-b border-violet-100 flex items-center justify-between">
-                    <h2 className="font-display text-base font-bold text-[#1E0B3B]">
-                      Recent Billing Invoices
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('bulk-upload')}
-                      className="text-xs font-semibold text-violet-700 hover:underline cursor-pointer"
-                    >
-                      Bulk Upload CSV
-                    </button>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-sm">
-                      <thead>
-                        <tr className="bg-[#F7F4FF] border-b border-violet-100 text-xs font-bold text-[#1E0B3B]">
-                          <th className="py-3 px-5">Invoice ID</th>
-                          <th className="py-3 px-5">Period</th>
-                          <th className="py-3 px-5">Shipments</th>
-                          <th className="py-3 px-5">Amount</th>
-                          <th className="py-3 px-5 text-right">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-violet-100">
-                        {MERCHANT_DATA.invoices.map((inv) => (
-                          <tr key={inv.id} className="hover:bg-violet-50/40">
-                            <td className="py-3 px-5 font-mono font-semibold text-[#1E0B3B] tabular-nums">
-                              {inv.id}
-                            </td>
-                            <td className="py-3 px-5 text-xs text-slate-600">
-                              {inv.period}
-                            </td>
-                            <td className="py-3 px-5 font-mono tabular-nums">
-                              {inv.shipments}
-                            </td>
-                            <td className="py-3 px-5 font-mono font-bold text-[#1E0B3B] tabular-nums">
-                              {inv.amount}
-                            </td>
-                            <td className="py-3 px-5 text-right text-xs font-semibold text-emerald-700">
-                              {inv.status}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* ADMIN DASHBOARD (All data represented in Table Form) */}
-          {workspace === 'admin' && activeTab === 'dashboard' && (
+          {activeTab === 'dashboard' && (
             <div className="space-y-6">
-              {renderOperationalTableSection('All Forward Orders — Platform Queue')}
+              {renderOperationalTableSection('All Forward Orders â€” Platform Queue')}
 
               {/* Platform KPI Summary Table + Revenue Mix Table */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1211,7 +946,7 @@ export function DashboardPage({
                       className="rounded-lg border border-violet-200 bg-violet-50/40 px-3 py-1 text-xs font-semibold text-[#1E0B3B] focus:outline-none"
                     >
                       <option value="year">This Year</option>
-                      <option value="q4">Oct – Dec</option>
+                      <option value="q4">Oct â€“ Dec</option>
                     </select>
                   </div>
                   <div className="overflow-x-auto">
@@ -1258,12 +993,6 @@ export function DashboardPage({
                           <tr key={partner.name} className="hover:bg-violet-50/40">
                             <td className="py-3 px-5 font-semibold text-[#1E0B3B]">
                               {partner.name}
-                            </td>
-                            <td className="py-3 px-5 text-xs text-slate-600">
-                              {partner.tag}
-                            </td>
-                            <td className="py-3 px-5 text-right font-mono font-bold text-violet-700 tabular-nums">
-                              {partner.performance}%
                             </td>
                           </tr>
                         ))}
@@ -1376,87 +1105,6 @@ export function DashboardPage({
                     </button>
                   </div>
 
-                  {activeTab === 'wallet' && (
-                    <div className="p-6 space-y-5">
-                      <table className="w-full text-left border-collapse text-sm border border-violet-100 rounded-xl overflow-hidden">
-                        <thead>
-                          <tr className="bg-[#F7F4FF] border-b border-violet-100 text-xs font-bold text-[#1E0B3B]">
-                            <th className="py-3 px-5">Wallet Account</th>
-                            <th className="py-3 px-5">Available Balance</th>
-                            <th className="py-3 px-5">COD Pending</th>
-                            <th className="py-3 px-5 text-right">Action</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td className="py-4 px-5 font-semibold text-[#1E0B3B]">
-                              QuickShip Shipping Credits
-                            </td>
-                            <td className="py-4 px-5 font-mono text-lg font-extrabold text-[#1E0B3B] tabular-nums">
-                              ₹{walletBalance.toLocaleString('en-IN')}
-                            </td>
-                            <td className="py-4 px-5 font-mono font-semibold text-amber-700 tabular-nums">
-                              {MERCHANT_DATA.codRemittance.pendingAmount}
-                            </td>
-                            <td className="py-4 px-5 text-right">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setWalletBalance((w) => w + 5000);
-                                  setRechargeDone(true);
-                                }}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-violet-700 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-800 cursor-pointer"
-                              >
-                                <Plus className="h-3.5 w-3.5" />
-                                <span>Add ₹5,000 Credit</span>
-                              </button>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      {rechargeDone && (
-                        <p className="text-xs font-semibold text-emerald-700">
-                          Wallet credited by ₹5,000. Ready for shipment booking.
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {activeTab === 'invoices' && (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-sm">
-                        <thead>
-                          <tr className="bg-[#F7F4FF] border-b border-violet-100 text-xs font-bold text-[#1E0B3B]">
-                            <th className="py-3 px-5">Invoice ID</th>
-                            <th className="py-3 px-5">Billing Period</th>
-                            <th className="py-3 px-5">Shipments</th>
-                            <th className="py-3 px-5">Amount</th>
-                            <th className="py-3 px-5 text-right">Status</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-violet-100">
-                          {MERCHANT_DATA.invoices.map((inv) => (
-                            <tr key={inv.id} className="hover:bg-violet-50/40">
-                              <td className="py-3.5 px-5 font-mono font-semibold text-[#1E0B3B]">
-                                {inv.id}
-                              </td>
-                              <td className="py-3.5 px-5">{inv.period}</td>
-                              <td className="py-3.5 px-5 font-mono tabular-nums">
-                                {inv.shipments}
-                              </td>
-                              <td className="py-3.5 px-5 font-mono font-bold tabular-nums">
-                                {inv.amount}
-                              </td>
-                              <td className="py-3.5 px-5 text-right font-semibold text-emerald-700">
-                                {inv.status}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-
                   {activeTab === 'merchants' && (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-sm">
@@ -1510,8 +1158,7 @@ export function DashboardPage({
                                 {b.value}K
                               </td>
                               <td className="py-3.5 px-5 text-right text-xs text-slate-600">
-                                {PARTNER_COURIERS[idx % PARTNER_COURIERS.length].name} (
-                                {PARTNER_COURIERS[idx % PARTNER_COURIERS.length].performance}%)
+                                {PARTNER_COURIERS[idx % PARTNER_COURIERS.length].name}
                               </td>
                             </tr>
                           ))}
@@ -1520,7 +1167,7 @@ export function DashboardPage({
                     </div>
                   )}
 
-                  {!['wallet', 'invoices', 'merchants', 'analytics'].includes(activeTab) && (
+                  {!['merchants', 'analytics'].includes(activeTab) && (
                     <div className="p-6 space-y-4">
                       <div className="overflow-x-auto border border-violet-100 rounded-xl">
                         <table className="w-full text-left border-collapse text-sm">
@@ -1537,16 +1184,10 @@ export function DashboardPage({
                                 {activeTab.replace('-', ' ')}
                               </td>
                               <td className="py-4 px-5 text-slate-600">
-                                {activeTab === 'bulk-upload' &&
-                                  'Upload CSV order manifests for automated multi-courier allocation across 29,000+ pin codes.'}
-                                {activeTab === 'ndr-alerts' &&
-                                  'Auto NDR Followups active for 5 shipments — reducing RTO losses by up to 30%.'}
-                                {activeTab === 'profile' &&
-                                  `Account linked to QuickShip Enterprises (${SITE_INFO.email} · ${SITE_INFO.phone}).`}
                                 {activeTab === 'support' &&
                                   `Dedicated support desk available ${SITE_INFO.hours} at ${SITE_INFO.phone} or ${SITE_INFO.email}.`}
                                 {['reports', 'settings'].includes(activeTab) &&
-                                  'System-wide courier SLAs, revenue analytics, and merchant configurations are synchronized.'}
+                                  'System-wide courier SLAs and revenue analytics are synchronized.'}
                               </td>
                               <td className="py-4 px-5 text-right whitespace-nowrap">
                                 <button
@@ -1599,7 +1240,7 @@ export function DashboardPage({
             <form onSubmit={handleCreateShipment} className="p-6 space-y-4">
               {pendingBooking && (
                 <div className="rounded-xl bg-violet-50 border border-violet-200 p-3 text-xs text-violet-900">
-                  Pre-filled from Rate Calculator: <strong>{pendingBooking.courier}</strong> (₹{pendingBooking.rate} · {pendingBooking.mode})
+                  Pre-filled from Rate Calculator: <strong>{pendingBooking.courier}</strong> (â‚¹{pendingBooking.rate} Â· {pendingBooking.mode})
                 </div>
               )}
 
@@ -1684,7 +1325,7 @@ export function DashboardPage({
           <div className="w-full max-w-md rounded-2xl bg-white border border-violet-100 shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between bg-[#240E4A] px-6 py-4 text-white">
               <h2 id="order-summary-title" className="font-display text-lg font-bold">
-                Order Details · {selectedOrder.id}
+                Order Details Â· {selectedOrder.id}
               </h2>
               <button
                 type="button"

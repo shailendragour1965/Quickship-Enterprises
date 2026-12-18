@@ -45,18 +45,18 @@ export function Navbar({ currentRoute, onNavigate, loggedInUser }: NavbarProps) 
               type="button"
               onClick={() => handleLinkClick('/login')}
               className={`inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                currentRoute === '/login' || currentRoute === '/signup'
+                currentRoute === '/login'
                   ? 'text-white font-semibold'
                   : 'text-violet-100 hover:text-white'
               }`}
             >
               <LogIn className="h-3.5 w-3.5 text-violet-300" />
-              <span>{loggedInUser ? loggedInUser : 'Login / Sign Up'}</span>
+              <span>{loggedInUser ? 'Admin' : 'Admin Login'}</span>
             </button>
             <span className="text-violet-400/50" aria-hidden="true">|</span>
             <button
               type="button"
-              onClick={() => handleLinkClick('/dashboard')}
+              onClick={() => handleLinkClick('/login')}
               className={`inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 currentRoute === '/dashboard'
                   ? 'text-white font-semibold'
@@ -64,7 +64,7 @@ export function Navbar({ currentRoute, onNavigate, loggedInUser }: NavbarProps) 
               }`}
             >
               <LayoutDashboard className="h-3.5 w-3.5 text-violet-300" />
-              <span>Dashboard</span>
+              <span>Admin Dashboard</span>
             </button>
           </div>
         </div>
@@ -153,14 +153,14 @@ export function Navbar({ currentRoute, onNavigate, loggedInUser }: NavbarProps) 
               onClick={() => handleLinkClick('/login')}
               className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-violet-50/60 hover:text-violet-700 transition-colors cursor-pointer"
             >
-              <span>Login / Sign Up</span>
+              <span>Admin Login</span>
             </button>
             <button
               type="button"
-              onClick={() => handleLinkClick('/dashboard')}
+              onClick={() => handleLinkClick('/login')}
               className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-violet-50/60 hover:text-violet-700 transition-colors cursor-pointer"
             >
-              <span>Merchant &amp; Admin Dashboard</span>
+              <span>Admin Dashboard</span>
             </button>
             <div className="pt-2">
               <button

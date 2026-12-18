@@ -1,4 +1,4 @@
-export type PageRoute =
+﻿export type PageRoute =
   | '/'
   | '/services'
   | '/rate-calculator'
@@ -6,7 +6,6 @@ export type PageRoute =
   | '/contact'
   | '/dashboard'
   | '/login'
-  | '/signup'
   | '/privacy-policy'
   | '/terms-and-conditions'
   | '/refund-and-returns-policy'
@@ -284,8 +283,8 @@ export const ONBOARDING_STEPS = {
   title: "It's Time to Start with Quick Ship!",
   items: [
     {
-      title: 'Sign Up',
-      text: 'Create your Quick Ship account by filling out a simple registration form with your details.',
+      title: 'Get a Quote',
+      text: 'Contact QuickShip with your shipping requirements and parcel volume.',
     },
     {
       title: 'Add Details',
@@ -342,14 +341,14 @@ export const TESTIMONIALS = {
       role: 'Online Retailer',
       rating: 4,
       quote:
-        'Quick Ship’s fast deliveries and real-time tracking are fantastic. Highly recommended!',
+        'Quick Shipâ€™s fast deliveries and real-time tracking are fantastic. Highly recommended!',
     },
     {
       name: 'Piyush Rajwani',
       role: 'Small Business Owner',
       rating: 3.6,
       quote:
-        'Quick Ship’s extensive network and affordable rates make them our go-to shipping partner.',
+        'Quick Shipâ€™s extensive network and affordable rates make them our go-to shipping partner.',
     },
   ],
 };
@@ -551,7 +550,7 @@ export const SAMPLE_SHIPMENTS: ShipmentRecord[] = [
     status: 'In Transit',
     date: '25 Nov',
     weight: '1.2 kg',
-    amount: '₹1,450',
+    amount: 'â‚¹1,450',
     payment: 'COD',
     steps: [
       { label: 'Order Manifested', location: 'Indore Hub (452001)', time: '24 Nov, 09:40 AM', completed: true },
@@ -568,7 +567,7 @@ export const SAMPLE_SHIPMENTS: ShipmentRecord[] = [
     status: 'Delivered',
     date: '24 Nov',
     weight: '0.8 kg',
-    amount: '₹2,100',
+    amount: 'â‚¹2,100',
     payment: 'Prepaid',
     steps: [
       { label: 'Order Manifested', location: 'Indore Hub (452001)', time: '22 Nov, 11:00 AM', completed: true },
@@ -585,7 +584,7 @@ export const SAMPLE_SHIPMENTS: ShipmentRecord[] = [
     status: 'Picked Up',
     date: '24 Nov',
     weight: '2.0 kg',
-    amount: '₹980',
+    amount: 'â‚¹980',
     payment: 'COD',
     steps: [
       { label: 'Order Manifested', location: 'Indore Hub (452001)', time: '24 Nov, 10:15 AM', completed: true },
@@ -596,39 +595,11 @@ export const SAMPLE_SHIPMENTS: ShipmentRecord[] = [
   },
 ];
 
-export const MERCHANT_DATA = {
-  kpis: [
-    { label: 'Total Shipments', value: '1,250', trend: '+12%', positive: true },
-    { label: 'Total Spend', value: '₹85,420', trend: '+8%', positive: true },
-    { label: 'Wallet Balance', value: '₹12,500', trend: 'Ready to ship', positive: true },
-    { label: 'NDR Alerts', value: '5', trend: 'Auto followup active', positive: false },
-  ],
-  volumeSeries: [
-    { month: 'Jul', value: 210 },
-    { month: 'Aug', value: 340 },
-    { month: 'Sep', value: 460 },
-    { month: 'Oct', value: 390 },
-    { month: 'Nov', value: 580 },
-    { month: 'Dec', value: 710 },
-  ],
-  codRemittance: {
-    pendingAmount: '₹8,750',
-    status: 'Pending',
-    cycle: 'Early COD — within 2 days of delivery',
-    lastSettled: '₹24,300 settled on 23 Nov',
-  },
-  invoices: [
-    { id: 'INV-2026-114', period: 'Nov 16 – Nov 25', shipments: 142, amount: '₹12,840', status: 'Paid' },
-    { id: 'INV-2026-109', period: 'Nov 01 – Nov 15', shipments: 218, amount: '₹19,620', status: 'Paid' },
-    { id: 'INV-2026-098', period: 'Oct 16 – Oct 31', shipments: 195, amount: '₹17,450', status: 'Paid' },
-  ],
-};
-
 export const ADMIN_DATA = {
   kpis: [
     { label: 'Total Shipments', value: '12,500', trend: '+15%', positive: true },
     { label: 'Merchants', value: '1,200', trend: '+10%', positive: true },
-    { label: 'Revenue', value: '₹24.8L', trend: '+12%', positive: true },
+    { label: 'Revenue', value: 'â‚¹24.8L', trend: '+12%', positive: true },
     { label: 'Active Tickets', value: '45', trend: 'Avg response 18m', positive: false },
   ],
   monthlyBars: [

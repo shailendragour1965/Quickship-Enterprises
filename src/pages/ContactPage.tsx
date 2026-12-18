@@ -134,6 +134,7 @@ export function ContactPage({ onNavigate }: ContactPageProps) {
                   ]}
                 submitLabel="Send Message"
                 layout="stack"
+                submitToGoogleAppsScript
                 confirmationMessage="Message received! Our Indore support desk will contact you shortly."
               />
             </div>

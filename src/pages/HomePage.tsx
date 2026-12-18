@@ -192,6 +192,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             ]}
             submitLabel="Get Started"
             layout="row"
+            onValidSubmit={() => onNavigate('/contact')}
           />
         </div>
       </section>
@@ -371,7 +372,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 onClick={() => onNavigate('/dashboard')}
                 className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-800 transition-colors cursor-pointer"
               >
-                <span>View NDR Workspace</span>
+                <span>View Admin Dashboard</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>

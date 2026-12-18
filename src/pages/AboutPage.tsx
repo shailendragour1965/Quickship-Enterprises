@@ -255,13 +255,6 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
-                  onClick={() => onNavigate('/signup')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-violet-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-800 transition-colors cursor-pointer"
-                >
-                  <span>Free Sign Up</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => onNavigate('/contact')}
                   className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-5 py-2.5 text-sm font-semibold text-violet-800 hover:bg-violet-50 transition-colors cursor-pointer"
                 >

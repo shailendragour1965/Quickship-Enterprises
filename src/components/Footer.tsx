@@ -77,7 +77,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={() => onNavigate('/login')}
                     className="text-violet-200/80 hover:text-white transition-colors cursor-pointer text-left"
                   >
-                    Login / Sign Up
+                    Admin Login
                   </button>
                 </li>
                 <li>
@@ -86,7 +86,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={() => onNavigate('/dashboard')}
                     className="text-violet-200/80 hover:text-white transition-colors cursor-pointer text-left"
                   >
-                    Dashboard
+                    Admin Dashboard
                   </button>
                 </li>
                 {POLICY_LINKS.map((link) => (

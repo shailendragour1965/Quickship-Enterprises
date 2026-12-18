@@ -333,7 +333,7 @@ export function ShopPage({ onNavigate }: ShopPageProps) {
                 >
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                   <span>
-                    Order confirmed! Check your email or open the Merchant Dashboard to manage your shipment.
+                    Order confirmed! Contact our team for shipment updates.
                   </span>
                 </div>
               )}

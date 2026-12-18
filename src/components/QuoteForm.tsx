@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 
 export interface FormFieldDef {
@@ -32,6 +32,8 @@ interface QuoteFormProps {
   submitLabel: string;
   layout?: 'row' | 'stack';
   confirmationMessage?: string;
+  submitToGoogleAppsScript?: boolean;
+  onValidSubmit?: () => void;
 }
 
 export function QuoteForm({
@@ -39,14 +41,20 @@ export function QuoteForm({
   submitLabel,
   layout = 'row',
   confirmationMessage = 'Thank you! Our shipping team will reach out shortly with your custom quote.',
+  submitToGoogleAppsScript = false,
+  onValidSubmit,
 }: QuoteFormProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [selectedValues, setSelectedValues] = useState<Record<string, string>>({});
+  const [isSending, setIsSending] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
+  const submissionLock = useRef(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const nextErrors: Record<string, string> = {};
 
     fields.forEach((f) => {
@@ -79,6 +87,44 @@ export function QuoteForm({
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length === 0) {
+      setSubmissionError('');
+      if (onValidSubmit) {
+        onValidSubmit();
+        return;
+      }
+      if (submitToGoogleAppsScript) {
+        if (submissionLock.current) return;
+        submissionLock.current = true;
+        setIsSending(true);
+        try {
+          const scriptUrl = import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL?.trim();
+          if (!scriptUrl) {
+            throw new Error('The contact form is not configured yet. Please try again later.');
+          }
+          const payload = Object.fromEntries(
+            fields.map((field) => [field.name, (formData.get(field.name) || '').toString().trim()])
+          );
+          const response = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: new URLSearchParams({ payload: JSON.stringify(payload) }),
+          });
+          const result = await response.json().catch(() => null);
+          if (!response.ok || result?.success !== true) {
+            throw new Error(result?.message || 'We could not submit your enquiry. Please try again.');
+          }
+          setSubmitted(true);
+          setSelectedValues({});
+          form.reset();
+        } catch (error) {
+          setSubmitted(false);
+          setSubmissionError(error instanceof Error ? error.message : 'We could not submit your enquiry. Please try again.');
+        } finally {
+          submissionLock.current = false;
+          setIsSending(false);
+        }
+        return;
+      }
       setSubmitted(true);
       setSelectedValues({});
       e.currentTarget.reset();
@@ -232,9 +278,10 @@ export function QuoteForm({
         <div className={layout === 'stack' ? 'sm:col-span-2 pt-1' : ''}>
           <button
             type="submit"
+            disabled={isSending}
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-violet-700 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-violet-900/20 hover:bg-violet-800 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 transition-colors whitespace-nowrap cursor-pointer"
           >
-            <span>{submitLabel}</span>
+            <span>{isSending ? 'Sending…' : submitLabel}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -247,6 +294,11 @@ export function QuoteForm({
         >
           <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
           <span>{confirmationMessage}</span>
+        </div>
+      )}
+      {submissionError && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+          {submissionError}
         </div>
       )}
     </form>

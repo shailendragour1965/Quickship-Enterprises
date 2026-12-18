@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { PageRoute } from './data/quickshipData';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -11,8 +11,13 @@ import { DashboardPage } from './pages/DashboardPage';
 import { AuthPage } from './pages/AuthPage';
 import { PolicyPage } from './pages/PolicyPage';
 import { ShopPage } from './pages/ShopPage';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { isAdminAuthenticated, logoutAdmin } from './auth/adminAuth';
 
 function parseRouteFromPath(pathname: string): PageRoute {
+  if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) {
+    return '/dashboard';
+  }
   switch (pathname) {
     case '/services':
       return '/services';
@@ -22,12 +27,8 @@ function parseRouteFromPath(pathname: string): PageRoute {
       return '/about';
     case '/contact':
       return '/contact';
-    case '/dashboard':
-      return '/dashboard';
     case '/login':
       return '/login';
-    case '/signup':
-      return '/signup';
     case '/privacy-policy':
       return '/privacy-policy';
     case '/terms-and-conditions':
@@ -47,7 +48,10 @@ export default function App() {
   const [route, setRoute] = useState<PageRoute>(() =>
     parseRouteFromPath(window.location.pathname)
   );
-  const [loggedInUser, setLoggedInUser] = useState<string | null>(null);
+  const [adminAuthenticated, setAdminAuthenticated] = useState(isAdminAuthenticated);
+  const [loggedInUser, setLoggedInUser] = useState<string | null>(() =>
+    isAdminAuthenticated() ? 'Admin' : null
+  );
   const [pendingBooking, setPendingBooking] = useState<{
     courier: string;
     rate: number;
@@ -75,6 +79,28 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const redirectToLogin = useCallback(() => {
+    if (window.location.pathname !== '/login') {
+      window.history.replaceState({}, '', '/login');
+    }
+    setRoute('/login');
+  }, []);
+
+  const handleLogout = () => {
+    logoutAdmin();
+    setAdminAuthenticated(false);
+    setLoggedInUser(null);
+    window.history.replaceState({}, '', '/login');
+    setRoute('/login');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAuthSuccess = (username: string) => {
+    setAdminAuthenticated(true);
+    setLoggedInUser(username);
+    navigate('/dashboard');
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1E0B3B]">
       <Navbar
@@ -95,17 +121,19 @@ export default function App() {
         {route === '/about' && <AboutPage onNavigate={navigate} />}
         {route === '/contact' && <ContactPage onNavigate={navigate} />}
         {route === '/dashboard' && (
-          <DashboardPage
-            onNavigate={navigate}
-            pendingBooking={pendingBooking}
-            onClearPendingBooking={() => setPendingBooking(null)}
-          />
+          <ProtectedRoute allowed={adminAuthenticated} onDenied={redirectToLogin}>
+            <DashboardPage
+              onNavigate={navigate}
+              onLogout={handleLogout}
+              pendingBooking={pendingBooking}
+              onClearPendingBooking={() => setPendingBooking(null)}
+            />
+          </ProtectedRoute>
         )}
-        {(route === '/login' || route === '/signup') && (
+        {route === '/login' && (
           <AuthPage
-            initialMode={route === '/signup' ? 'signup' : 'login'}
             onNavigate={navigate}
-            onAuthSuccess={(name) => setLoggedInUser(name)}
+            onAuthSuccess={handleAuthSuccess}
           />
         )}
         {route === '/privacy-policy' && (
